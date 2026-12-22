@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conteo de Javas</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1e293b" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-izq">
+      <h1>Conteo de Javas</h1>
+      <small id="metaJornada">Jornada: -- · Sin perfil</small>
+    </div>
+    <div class="topbar-derecha">
+      <div class="resumen">
+        <div>Total día<strong id="totalDia">0</strong></div>
+        <div>Códigos<strong id="totalCodigos">0</strong></div>
+      </div>
+      <button id="btnTema" type="button" class="btn-secundario">Modo claro</button>
+    </div>
+  </header>
+
+  <main class="contenedor no-print">
+    <section id="avisoFechaBox" class="aviso-fecha oculto">
+      <div>
+        <strong>Cambio de fecha detectado</strong>
+        <p id="avisoFechaTexto"></p>
+      </div>
+      <button id="btnArchivarFecha" type="button" class="btn-registrar">
+        Archivar y empezar hoy
+      </button>
+    </section>
+
+    <div class="barra-superior">
+      <button id="btnPerfil" type="button" class="btn-secundario">Perfil / Grupo</button>
+      <button id="btnHistorial" type="button" class="btn-secundario">Días anteriores</button>
+      <button id="btnImprimir" type="button" class="btn-secundario">Imprimir / PDF</button>
+    </div>
+
+    <form id="formEntrega" class="form-entrega">
+      <div class="campos">
+        <input
+          type="number"
+          id="inputCodigo"
+          placeholder="Código (ej. 1)"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          min="1"
+          step="1"
+          required
+        />
+        <input
+          type="number"
+          id="inputCantidad"
+          placeholder="Javas"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          min="1"
+          step="1"
+          required
+        />
+      </div>
+      <button type="submit" class="btn-registrar">Registrar tanda</button>
+    </form>
+
+    <section id="ultimaEntregaBox" class="ultima-box oculto">
+      <div>
+        <span class="etiqueta">Última entrega</span>
+        <strong id="ultimaTexto"></strong>
+      </div>
+      <button id="btnDeshacerUltima" type="button" class="btn-secundario">
+        Deshacer
+      </button>
+    </section>
+
+    <div class="fila-acciones">
+      <input
+        type="number"
+        id="inputBuscar"
+        placeholder="Buscar código..."
+        inputmode="numeric"
+        pattern="[0-9]*"
+      />
+      <button id="btnExportar" type="button" class="btn-secundario">
+        Copiar resumen
+      </button>
+    </div>
+
+    <div class="fila-orden">
+      <button id="btnOrdenar" type="button" class="btn-secundario">
+        Orden: Recientes (toca para menor a mayor)
+      </button>
+    </div>
+
+    <ul id="listaCodigos" class="lista"></ul>
+
+    <div class="acciones-cierre">
+      <button id="btnArchivarCerrar" type="button" class="btn-secundario">
+        Archivar día y reiniciar
+      </button>
+      <button id="btnReiniciar" type="button" class="btn-peligro">
+        Reiniciar sin guardar
+      </button>
+    </div>
+  </main>
+
+  <!-- Modal Perfil / Grupo -->
+  <dialog id="modalPerfil" class="modal no-print">
+    <form id="formPerfil" class="modal-contenido">
+      <div class="modal-header">
+        <h2>Datos de jornada</h2>
+      </div>
+      <p class="modal-resumen">Ingresa tu nombre y el número de grupo para firmar el conteo.</p>
+      <div class="campos-columna">
+        <input
+          type="text"
+          id="inputAnotador"
+          placeholder="Anotador (ej. Luis Pariona)"
+          required
+        />
+        <input
+          type="number"
+          id="inputGrupo"
+          placeholder="Grupo (ej. 33)"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          min="1"
+          step="1"
+          required
+        />
+      </div>
+      <div id="chipsRecientes" class="chips-recientes"></div>
+      <div class="modal-footer">
+        <button type="submit" class="btn-registrar">Entrar al conteo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal Detalle Código -->
+  <dialog id="modalDetalle" class="modal no-print">
+    <div class="modal-contenido">
+      <div class="modal-header">
+        <h2 id="modalTitulo">Código</h2>
+        <button id="btnCerrarModal" type="button" class="btn-secundario">Cerrar</button>
+      </div>
+      <p id="modalResumen" class="modal-resumen"></p>
+      <ul id="modalTandas" class="tandas-lista"></ul>
+      <div class="modal-footer">
+        <button id="btnDesbloquearEdicion" type="button" class="btn-secundario">
+          Habilitar edición/borrado
+        </button>
+        <div id="panelEdicion" class="panel-edicion oculto">
+          <button id="btnQuitarUltimaTanda" type="button" class="btn-advertencia">
+            Quitar última tanda
+          </button>
+          <button id="btnBorrarCodigo" type="button" class="btn-peligro">
+            Borrar código
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal Historial (hasta 3 días) -->
+  <dialog id="modalHistorial" class="modal no-print">
+    <div class="modal-contenido">
+      <div class="modal-header">
+        <h2>Días anteriores (máx. 3)</h2>
+        <button id="btnCerrarHistorial" type="button" class="btn-secundario">Cerrar</button>
+      </div>
+      <div id="listaHistorial" class="historial-lista"></div>
+      <div id="detalleHistorial" class="detalle-historial oculto"></div>
+    </div>
+  </dialog>
+
+  <!-- Vista limpia para Imprimir / Guardar PDF -->
+  <section id="vistaImpresion" class="solo-impresion"></section>
+
+  <script src="app.js"></script>
+</body>
+</html>
