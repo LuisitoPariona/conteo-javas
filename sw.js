@@ -1,4 +1,4 @@
-const CACHE_NAME = "conteo-javas-v3-cache-1";
+const CACHE_NAME = "conteo-javas-v3-cache-2";
 const ASSETS = [
   "./",
   "./index.html",
